@@ -1,11 +1,19 @@
 import json
 import os
+import sys
 from research_agent.inno.util import single_select_menu
 from research_agent.inno.core import MetaChain, MetaChainLogger
 from typing import Union, Dict, List, Callable, Any
 from research_agent.inno import Agent
 from abc import ABC, abstractmethod
 from torch import nn
+
+def _select_menu(options, message):
+    """Prompt interactively if a TTY is available, otherwise return the first option."""
+    if sys.stdin.isatty():
+        return _select_menu(options, message)
+    print(f"[Non-interactive] Auto-selecting '{options[0]}' for: {message}")
+    return options[0]
 
 class AgentModule:
     def __init__(self, agent: Agent, client: MetaChain, cache_path: str):
@@ -57,7 +65,7 @@ class AgentModule:
             agent_name_norm = agent_name_norm + f"_iter_{iter_times}"
         cache_file = f"{self.cache_path}/agents/{agent_name_norm}.json"
         if os.path.exists(cache_file):
-            choice = single_select_menu(["Yes", "Resume", "No"], f"The agent '{agent_name}' cache file exists, do you want to use it?")
+            choice = _select_menu(["Yes", "Resume", "No"], f"The agent '{agent_name}' cache file exists, do you want to use it?")
             if choice == "Yes":
                 with open(cache_file, "r", encoding="utf-8") as f:
                     return json.load(f), True
@@ -96,7 +104,7 @@ class ToolModule:
         tool_name = tool_name
         cache_file = f"{self.cache_path}/tools/{tool_name}.json"
         if os.path.exists(cache_file):
-            choice = single_select_menu(["Yes", "No"], f"The tool '{tool_name}' cache file exists, do you want to use it?")
+            choice = _select_menu(["Yes", "No"], f"The tool '{tool_name}' cache file exists, do you want to use it?")
             if choice == "Yes":
                 with open(cache_file, "r", encoding="utf-8") as f:
                     tool_cache_dict = json.load(f)

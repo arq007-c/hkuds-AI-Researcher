@@ -1,6 +1,9 @@
 
 current_dir=$(dirname "$(readlink -f "$0")")
 cd $current_dir
+echo "Current directory"
+pwd
+source ../hkuds/bin/activate
 export DOCKER_WORKPLACE_NAME=workplace_paper
 
 export BASE_IMAGES=tjbtech1/paperagent:latest
